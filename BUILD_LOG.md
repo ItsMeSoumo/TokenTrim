@@ -14,3 +14,18 @@
 - None on setup; noted that DeepSeek consolidated legacy aliases into `deepseek-flash` and `deepseek-v4-pro`, so I documented that honestly instead of inventing a third tier.
 **Tomorrow:**
 - Build the deterministic cost engine (`src/lib/engine/`) with explicit lever ordering to prevent double-counting, write 8+ Vitest tests covering cost math and LLM output validation, and set up `.github/workflows/ci.yml` + `TESTS.md`.
+
+## Day 2 — 2026-12-19
+**Hours worked:** 3.0
+**Shipped today:**
+- Built the deterministic cost engine in `src/lib/engine/` (`types.ts`, `pricing.ts`, `optimizer.ts`) with strict sequential lever ordering: **downgrade → routing → caching → batch → Meterline 20% committed capacity**.
+- Added provider-accurate caching and batch math: minimum prefix floors (e.g., 1,024 tokens), 95% assumed cache hit rate with real `cacheWriteMultiplier` (1.25x for Anthropic/Gemini), null serverless cache handling (Together AI), and non-stackable Batch vs caching comparison (Groq).
+- Wrote 16 automated Vitest unit tests across `src/lib/engine/optimizer.test.ts` (11 tests, including explicit proof against double-counting) and `src/lib/models/validation.test.ts` (5 tests validating LLM intake JSON against hallucinated model IDs and provider mismatches).
+- Documented all tests in `TESTS.md` and added `.github/workflows/ci.yml` to run lint, type-check, and tests on every push to `main`.
+**Learned:**
+- Separating base list cost comparison (used for downgrade & routing decisions) from post-caching/batch optimization makes it much easier to explain recommendations to engineers and prevents misleading lever attribution.
+- Groq's non-stackable Batch API is a classic edge case: blindly multiplying cache discount × 0.5 would overstate savings. Comparing `batchOnly` vs `cacheOnly` per async share handles it accurately.
+**Stuck on:**
+- Double-checked whether `must_stay_frontier` should show routing savings at all; decided to keep routing strictly off (`0%`) when users ask for frontier-only quality so we never violate their constraint.
+**Tomorrow:**
+- Build the multi-line Workload Input UI with `localStorage` persistence and the Plain-English LLM intake API route (structured JSON + Zod validation + timeout fallback + IP rate limit + $5/day spend cap) + `PROMPTS.md`.
