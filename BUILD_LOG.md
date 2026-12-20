@@ -29,3 +29,19 @@
 - Double-checked whether `must_stay_frontier` should show routing savings at all; decided to keep routing strictly off (`0%`) when users ask for frontier-only quality so we never violate their constraint.
 **Tomorrow:**
 - Build the multi-line Workload Input UI with `localStorage` persistence and the Plain-English LLM intake API route (structured JSON + Zod validation + timeout fallback + IP rate limit + $5/day spend cap) + `PROMPTS.md`.
+
+## Day 3 — 2026-12-20
+**Hours worked:** 3.5
+**Shipped today:**
+- Built abuse protection and cost-safety guards in `src/lib/security/`: per-IP fixed-window rate limiter (`10 req / 10 min`), client IP extractor, and UTC `DailySpendCapTracker` clamped to a hard **$5.00/day** ceiling with pre-request reservation and post-response reconciliation.
+- Implemented the Plain-English LLM Intake pipeline using Google Gemini REST API (`src/lib/intake/prompt.ts`, `src/lib/intake/gemini.ts`, `src/app/api/intake/route.ts`) with dynamic catalog injection, OpenAPI `response_schema`, strict Zod validation, `12s` `AbortController` timeout, `1,500`-char input limit, kill-switch (`LLM_INTAKE_ENABLED`), and seamless fallback to the manual form.
+- Documented the full system prompt, schema, and design rationale in `PROMPTS.md` and added `.env.example`.
+- Built the accessible, responsive Workload Input UI (`src/components/WorkloadBuilder.tsx`, `src/components/usePersistedWorkload.ts`, `src/app/page.tsx`) featuring plain-English intake, example prompt chip, multi-line editing across all 7 providers, amber `Inferred` badges that clear on user edit, explicit review gate before cost calculation, SSR-safe `localStorage` persistence via `useSyncExternalStore`, and an instant deterministic cost preview.
+- Added 8 new Vitest tests (`security.test.ts`, `gemini.test.ts`), bringing the suite to 24 automated tests, and updated `TESTS.md`.
+**Learned:**
+- Using pre-request spend reservation (`$0.01` worst-case ceiling per call) plus post-response reconciliation prevents concurrent requests from racing past the `$5/day` safety cap.
+- Sending the Gemini API key in the `x-goog-api-key` header instead of a query string prevents accidental key leakage in proxy/access logs.
+**Stuck on:**
+- Caught React 19's `react-hooks/set-state-in-effect` ESLint error when hydrating `localStorage` inside `useEffect`, and refactored persistence cleanly to `useSyncExternalStore` (which also syncs across browser tabs and validates stale model IDs on read).
+**Tomorrow:**
+- Expand the instant preview into the full Results Page (lever waterfall chart, top-3 model comparison cards, `>$1,000/mo` Meterline CTA, honest `<$50/mo` price-drop alert state) plus shareable public report URLs (`/r/[id]`) with PII stripped and dynamic Open Graph images (`next/og`).

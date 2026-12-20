@@ -14,7 +14,7 @@ For CI verification (matching `.github/workflows/ci.yml`):
 npm run lint && npm run typecheck && npm test
 ```
 
-## Test Suite Inventory (16 Tests)
+## Test Suite Inventory (24 Tests)
 
 ### 1. Cost Engine — `src/lib/engine/optimizer.test.ts` (11 tests)
 1. **Baseline monthly cost math** — Verifies exact published input/output token pricing (`gpt-6.3-astra`: 40k reqs × 3k in / 400 out = $1,600.00/mo).
@@ -35,3 +35,15 @@ npm run lint && npm run typecheck && npm test
 3. **Rejects provider/model mismatch** — Cross-field `.superRefine()` catches mismatched pairs (e.g., `openai` + `claude-sonnet-5.5`).
 4. **Rejects out-of-range ratios and empty arrays** — Rejects `repeatedPrefixShare > 0.95`, negative `batchEligibleShare`, `0` requests, and empty `lines`.
 5. **Rejects malformed non-object payloads** — Safely fails strings, `null`, and empty objects so the intake endpoint falls back to the manual form.
+
+### 3. Abuse Protection & Spend Cap — `src/lib/security/security.test.ts` (3 tests)
+1. **Fixed-window IP rate limiter** — Allows requests up to limit, blocks excess with `retryAfterSeconds`, isolates IPs, and resets cleanly after window expiry.
+2. **Hard daily spend cap & reconciliation** — Blocks requests before exceeding the UTC daily cap, reconciles reserved upper bounds with actual usage, and resets on UTC midnight rollover.
+3. **Client IP header extraction** — Extracts client IP from `x-forwarded-for`, `x-real-ip`, and defaults safely to `unknown`.
+
+### 4. Gemini Intake Adapter — `src/lib/intake/gemini.test.ts` (5 tests)
+1. **Fenced JSON cleanup** — Strips optional markdown code fences before `JSON.parse`.
+2. **Missing API key fallback** — Returns `ai_unavailable` with `refundReservation: true` so the UI falls back cleanly to the manual form.
+3. **Valid structured extraction** — Accepts and normalizes a valid mocked Gemini response and computes usage cost.
+4. **Rejects hallucinated model IDs** — Catches unverified model IDs via Zod and returns `invalid_output`.
+5. **Handles timeout aborts gracefully** — Maps `AbortError` to `timeout` with a clear fallback message.
