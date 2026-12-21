@@ -45,3 +45,19 @@
 - Caught React 19's `react-hooks/set-state-in-effect` ESLint error when hydrating `localStorage` inside `useEffect`, and refactored persistence cleanly to `useSyncExternalStore` (which also syncs across browser tabs and validates stale model IDs on read).
 **Tomorrow:**
 - Expand the instant preview into the full Results Page (lever waterfall chart, top-3 model comparison cards, `>$1,000/mo` Meterline CTA, honest `<$50/mo` price-drop alert state) plus shareable public report URLs (`/r/[id]`) with PII stripped and dynamic Open Graph images (`next/og`).
+
+## Day 4 — 2026-12-21
+**Hours worked:** 3.5
+**Shipped today:**
+- Built the full screenshot-worthy Results UI (`src/components/ReportView.tsx`, `src/components/LeverChart.tsx`): headline KPI cards, accessible stacked + per-lever horizontal bar chart (zero heavy chart-library bloat), per-line breakdown with expandable sequential waterfall proof, responsive top-3 model comparison table/cards with official pricing links, and honest CTA tiers (`>$1,000/mo` Meterline call card vs `<$50/mo` lean-stack notice).
+- Built the shareable public report architecture (`src/lib/reports/types.ts`, `sanitize.ts`, `store.ts`) behind an async `ReportStore` interface (ready to swap memory storage for Postgres on Day 5 without changing routes or UI) plus seeded `/r/sample-support-bot`.
+- Added `POST /api/reports` with IP rate limiting (`20/10 min`), Zod workload validation, and **server-side deterministic recomputation** so clients can never tamper with savings numbers.
+- Built `/r/[id]` (`src/app/r/[id]/page.tsx`, `not-found.tsx`) with PII strictly stripped via allow-list projection, dynamic `generateMetadata()` + Twitter `summary_large_image` tags, and dynamic `1200x630` PNG Open Graph card generation via `next/og` (`src/app/r/[id]/opengraph-image.tsx`).
+- Added 4 Vitest tests in `src/lib/reports/reports.test.ts` (suite total: 28 tests) and updated `TESTS.md`.
+**Learned:**
+- With Next.js 16 `cacheComponents: true` enabled, dynamic route handlers and `generateMetadata()` must explicitly opt into request-time rendering (`await connection()` + `<Suspense>`) so `next build` doesn't fail during prerendering.
+- Using an allow-list projection (`toPublicReport`) rather than object spread exclusion prevents future private lead fields from accidentally leaking onto public URLs.
+**Stuck on:**
+- Live runtime smoke test caught a Satori (`next/og`) crash (`Expected <div> to have explicit "display: flex"`) triggered by mixed JSX text+expression children inside `opengraph-image.tsx`. Fixed by adding explicit `display: 'flex'` and single template-string children, then verified the live PNG response.
+**Tomorrow:**
+- Wire up real Postgres persistence (Supabase or Neon) behind `ReportStore`, add the post-results lead capture form (email, optional company/role/spend band) with IP rate limiting, send transactional emails via Resend with the report link, and run mobile Lighthouse checks.

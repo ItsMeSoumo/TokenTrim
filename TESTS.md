@@ -14,7 +14,7 @@ For CI verification (matching `.github/workflows/ci.yml`):
 npm run lint && npm run typecheck && npm test
 ```
 
-## Test Suite Inventory (24 Tests)
+## Test Suite Inventory (28 Tests)
 
 ### 1. Cost Engine — `src/lib/engine/optimizer.test.ts` (11 tests)
 1. **Baseline monthly cost math** — Verifies exact published input/output token pricing (`gpt-6.3-astra`: 40k reqs × 3k in / 400 out = $1,600.00/mo).
@@ -47,3 +47,9 @@ npm run lint && npm run typecheck && npm test
 3. **Valid structured extraction** — Accepts and normalizes a valid mocked Gemini response and computes usage cost.
 4. **Rejects hallucinated model IDs** — Catches unverified model IDs via Zod and returns `invalid_output`.
 5. **Handles timeout aborts gracefully** — Maps `AbortError` to `timeout` with a clear fallback message.
+
+### 5. Shareable Reports & PII Stripping — `src/lib/reports/reports.test.ts` (4 tests)
+1. **Strict PII stripping** — Verifies `toPublicReport()` uses an explicit allow-list so `email`, `companyName`, `role`, and `monthlySpendBand` never appear in public JSON.
+2. **Report ID validation** — Rejects path-traversal, XSS payloads, and short/invalid IDs.
+3. **Storage & lead attachment** — Confirms sample report seeding, saving new reports, private lead attachment, and sanitized public reads.
+4. **Bounded eviction** — Confirms oldest non-sample entry is evicted past `maxRecords` while preserving the seeded sample report.
