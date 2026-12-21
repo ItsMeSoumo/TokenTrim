@@ -89,6 +89,7 @@ export class FixedWindowRateLimiter {
 // Per-IP limits shared across the server process (persisted via globalThis across dev HMR).
 const globalForSecurity = globalThis as unknown as {
   tokenTrimIntakeLimiter?: FixedWindowRateLimiter;
+  tokenTrimReportsLimiter?: FixedWindowRateLimiter;
 };
 
 /** Intake endpoint: 10 requests per 10 minutes per IP. */
@@ -99,4 +100,13 @@ export const intakeRateLimiter =
     windowMs: 10 * 60 * 1000,
   });
 
+/** Public report creation endpoint: 20 requests per 10 minutes per IP. */
+export const reportsRateLimiter =
+  globalForSecurity.tokenTrimReportsLimiter ??
+  new FixedWindowRateLimiter({
+    limit: 20,
+    windowMs: 10 * 60 * 1000,
+  });
+
 globalForSecurity.tokenTrimIntakeLimiter = intakeRateLimiter;
+globalForSecurity.tokenTrimReportsLimiter = reportsRateLimiter;
