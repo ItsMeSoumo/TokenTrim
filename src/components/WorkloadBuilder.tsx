@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import {
   AlertTriangle,
@@ -12,7 +13,7 @@ import {
   Sparkles,
   Trash2,
 } from 'lucide-react';
-import { formatUsd, optimizeWorkload } from '@/lib/engine/optimizer';
+import { optimizeWorkload } from '@/lib/engine/optimizer';
 import type { WorkloadOptimizationReport } from '@/lib/engine/types';
 import { MAX_INTAKE_INPUT_CHARS } from '@/lib/intake/prompt';
 import {
@@ -28,6 +29,7 @@ import type {
   QualityRequirement,
   TaskType,
 } from '@/lib/models/types';
+import { ReportView } from './ReportView';
 import {
   createEmptyWorkloadLine,
   DEFAULT_WORKLOAD_LINES,
@@ -229,7 +231,14 @@ export function WorkloadBuilder() {
             <span className="ml-2 text-xs font-medium text-slate-600">by Meterline</span>
           </div>
         </div>
-        <div className="flex items-center gap-4 text-sm text-slate-600">
+        <div className="flex flex-wrap items-center gap-4 text-sm text-slate-600">
+          <Link
+            href="/r/sample-support-bot"
+            className="font-medium text-emerald-800 underline underline-offset-4 hover:text-emerald-950"
+          >
+            View sample report
+          </Link>
+          <span className="hidden sm:inline text-stone-300">|</span>
           <span className="inline-flex items-center gap-1.5">
             <ShieldCheck className="h-4 w-4 text-emerald-700" aria-hidden="true" />
             No login required
@@ -635,71 +644,8 @@ export function WorkloadBuilder() {
         </div>
       </section>
 
-      {/* Deterministic Instant Results Preview (expanded into full Results + Charts + Share URL on Day 4) */}
-      {report && (
-        <section
-          aria-labelledby="preview-heading"
-          className="rounded-2xl border border-emerald-200 bg-white p-6 shadow-sm"
-        >
-          <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
-            <h2 id="preview-heading" className="text-lg font-semibold text-slate-900">
-              Instant cost breakdown
-            </h2>
-            <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-800">
-              Deterministic · zero double-counting
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <div className="rounded-xl border border-stone-200 bg-stone-50 p-4">
-              <p className="text-xs font-medium uppercase tracking-wide text-slate-600">
-                Current monthly spend
-              </p>
-              <p className="mt-1 font-mono text-2xl font-bold text-slate-900">
-                {formatUsd(report.totals.currentMonthlyCost)}
-              </p>
-            </div>
-            <div className="rounded-xl border border-stone-200 bg-stone-50 p-4">
-              <p className="text-xs font-medium uppercase tracking-wide text-slate-600">
-                Optimised monthly (with Meterline)
-              </p>
-              <p className="mt-1 font-mono text-2xl font-bold text-emerald-800">
-                {formatUsd(report.totals.optimisedWithMeterlineMonthly)}
-              </p>
-            </div>
-            <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4">
-              <p className="text-xs font-medium uppercase tracking-wide text-emerald-900">
-                Potential annual savings
-              </p>
-              <p className="mt-1 font-mono text-2xl font-bold text-emerald-800">
-                {formatUsd(report.totals.totalSavingsAnnual)}
-                <span className="ml-2 text-sm font-semibold">({report.totals.savingsPct.toFixed(0)}%)</span>
-              </p>
-            </div>
-          </div>
-
-          <div className="mt-5 space-y-2 border-t border-stone-100 pt-4 text-sm">
-            {report.lines.map((item) => (
-              <div
-                key={item.line.id}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-stone-50 px-4 py-3"
-              >
-                <div>
-                  <span className="font-semibold text-slate-900">{item.line.label}</span>
-                  <span className="mx-2 text-slate-400">·</span>
-                  <span className="text-slate-700">
-                    {item.currentModel.name} → {item.recommendedModel.name}
-                  </span>
-                  <p className="mt-0.5 text-xs text-slate-600">{item.summaryReason}</p>
-                </div>
-                <span className="font-mono font-semibold text-emerald-800">
-                  Save {formatUsd(item.totalSavingsMonthly)}/mo
-                </span>
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
+      {/* Full Results Dashboard */}
+      {report && <ReportView report={report} lines={lines} />}
     </div>
   );
 }
