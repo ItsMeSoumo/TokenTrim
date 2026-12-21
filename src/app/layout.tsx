@@ -13,6 +13,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000'),
   title: 'TokenTrim by Meterline — Cut Your LLM API Bill',
   description:
     'Free LLM cost optimizer across OpenAI, Anthropic, Gemini, Mistral, DeepSeek, Groq, and Together AI. Estimate downgrade, routing, caching, batch, and committed-capacity savings without login.',
