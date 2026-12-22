@@ -61,3 +61,27 @@
 - Live runtime smoke test caught a Satori (`next/og`) crash (`Expected <div> to have explicit "display: flex"`) triggered by mixed JSX text+expression children inside `opengraph-image.tsx`. Fixed by adding explicit `display: 'flex'` and single template-string children, then verified the live PNG response.
 **Tomorrow:**
 - Wire up real Postgres persistence (Supabase or Neon) behind `ReportStore`, add the post-results lead capture form (email, optional company/role/spend band) with IP rate limiting, send transactional emails via Resend with the report link, and run mobile Lighthouse checks.
+
+## Day 5 — 2026-12-22
+**Hours worked:** 0
+**Shipped today:** Rest day — no code commits shipped.
+**Learned:** Taking one honest day off is fine as long as the log reflects reality and Day 6 finishes strong before the deadline.
+**Stuck on:** Waiting to line up external service accounts (Postgres, Resend) and schedule real customer interviews.
+**Tomorrow:** Implement real Postgres persistence (`pg`), transactional email via Resend, post-results lead capture with rate limiting and honeypot guard, `ARCHITECTURE.md`, and the entrepreneurial docs (`GTM.md`, `UNIT_ECONOMICS.md`, `METRICS.md`, `LANDING_COPY.md`).
+
+## Day 6 — 2026-12-23
+**Hours worked:** 4.0
+**Shipped today:**
+- Added standard Postgres persistence (`pg` + `@types/pg`) behind the `ReportStore` interface (`src/lib/db/schema.sql`, `src/lib/reports/postgresStore.ts`, `src/lib/reports/sample.ts`), automatically activating whenever `DATABASE_URL` is set and falling back cleanly to `MemoryReportStore` for local dev and CI.
+- Built zero-dependency transactional email delivery via Resend REST API (`src/lib/email/resend.ts`) with graceful degradation when `RESEND_API_KEY` is absent.
+- Built `POST /api/leads` (`src/app/api/leads/route.ts`, `src/lib/leads/validation.ts`) with IP rate limiting (`5 req / 10 min`), strict Zod email/metadata validation, hidden honeypot anti-spam trap, private lead storage (never exposed on `/r/[id]`), and transactional email dispatch.
+- Replaced the Day 4 `#save-report` placeholder in `ReportView` with the live contextual `LeadCaptureForm` (`enterprise_meterline` call request, `already_efficient` price-drop alert opt-in, or standard save report).
+- Added 5 Vitest tests in `src/lib/leads/leads.test.ts` (suite total: 33 tests) and updated `TESTS.md` and `.env.example`.
+- Wrote `ARCHITECTURE.md` (with Mermaid system diagram and 10k reports/day scaling plan), `LANDING_COPY.md`, `GTM.md`, `UNIT_ECONOMICS.md`, and `METRICS.md`.
+**Learned:**
+- Separating `sample.ts` broke a potential circular import between `store.ts` and `postgresStore.ts` cleanly.
+- Keeping Postgres (`pg`) and Resend (`fetch`) minimal avoids heavy vendor SDKs and keeps serverless cold starts and bundle sizes lean.
+**Stuck on:**
+- Need live Neon/Supabase `DATABASE_URL`, `RESEND_API_KEY`, `GEMINI_API_KEY`, Vercel deployment URL, mobile Lighthouse screenshots, and the 3 real customer interviews before final submission tomorrow (`2026-12-24`).
+**Tomorrow:**
+- Deploy to Vercel with env vars, run mobile Lighthouse audit (Perf >= 85, A11y >= 90, Best Practices >= 90), capture 3+ screenshots + demo video, fill in real `CUSTOMER_CONVERSATIONS.md`, and write final `README.md` + `RETRO.md`.
