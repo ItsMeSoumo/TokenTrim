@@ -14,7 +14,7 @@ For CI verification (matching `.github/workflows/ci.yml`):
 npm run lint && npm run typecheck && npm test
 ```
 
-## Test Suite Inventory (28 Tests)
+## Test Suite Inventory (33 Tests)
 
 ### 1. Cost Engine — `src/lib/engine/optimizer.test.ts` (11 tests)
 1. **Baseline monthly cost math** — Verifies exact published input/output token pricing (`gpt-6.3-astra`: 40k reqs × 3k in / 400 out = $1,600.00/mo).
@@ -53,3 +53,10 @@ npm run lint && npm run typecheck && npm test
 2. **Report ID validation** — Rejects path-traversal, XSS payloads, and short/invalid IDs.
 3. **Storage & lead attachment** — Confirms sample report seeding, saving new reports, private lead attachment, and sanitized public reads.
 4. **Bounded eviction** — Confirms oldest non-sample entry is evicted past `maxRecords` while preserving the seeded sample report.
+
+### 6. Lead Capture & Transactional Email — `src/lib/leads/leads.test.ts` (5 tests)
+1. **Valid lead submission** — Accepts valid email, optional metadata, alert opt-in, and existing `reportId`.
+2. **Rejects invalid email & orphan payloads** — Fails malformed emails and submissions missing both `reportId` and workload lines.
+3. **Graceful missing Resend key fallback** — Returns `{ sent: false, reason: 'email_not_configured' }` without crashing lead capture.
+4. **Resend API payload verification** — Confirms mocked `POST https://api.resend.com/emails` includes recipient and report URL.
+5. **Resend error handling** — Handles upstream HTTP 429 errors safely without throwing.
