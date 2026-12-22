@@ -21,6 +21,7 @@ import type { WorkloadOptimizationReport } from '@/lib/engine/types';
 import { TASK_TYPE_LABELS } from '@/lib/models/catalog';
 import type { ModelTier, WorkloadLineInput } from '@/lib/models/types';
 import { LeverChart } from './LeverChart';
+import { LeadCaptureForm } from './LeadCaptureForm';
 
 function TierBadge({ tier }: { tier: ModelTier }) {
   const styles: Record<ModelTier, string> = {
@@ -314,10 +315,13 @@ export function ReportView({
               You&apos;re already close to the lowest-cost models for your quality bar. Get notified if any provider drops token prices for your stack.
             </p>
           </div>
-          <span className="inline-flex items-center gap-1.5 rounded-xl border border-stone-300 bg-stone-50 px-4 py-2.5 text-xs font-semibold text-slate-700">
+          <Link
+            href={isPublicView ? '/#save-report' : '#save-report'}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-stone-300 bg-stone-50 px-4 py-2.5 text-xs font-semibold text-slate-800 transition hover:bg-stone-100"
+          >
             <Bell className="h-3.5 w-3.5" aria-hidden="true" />
-            Price-drop alerts coming in next release
-          </span>
+            Notify me when prices drop
+          </Link>
         </div>
       )}
 
@@ -502,14 +506,15 @@ export function ReportView({
         ))}
       </div>
 
-      {/* Save Report Anchor (Email capture + DB + Resend wired on Day 5) */}
+      {/* Optional Post-Results Lead Capture & Report Save Form */}
       {!isPublicView && (
-        <div
-          id="save-report"
-          className="rounded-2xl border border-dashed border-stone-300 bg-white px-5 py-4 text-xs text-slate-600"
-        >
-          Email report delivery, persistent Postgres storage, and Meterline call booking land in Day 5. For now, use <strong>Create shareable link</strong> above to inspect the live public URL and dynamic OG card.
-        </div>
+        <LeadCaptureForm
+          ctaTier={ctaTier}
+          totalSavingsMonthly={totals.totalSavingsMonthly}
+          lines={lines}
+          existingReportId={shareUrl ? shareUrl.replace(/^\/r\//, '') : null}
+          onReportCreated={(url) => setShareUrl(url)}
+        />
       )}
     </section>
   );

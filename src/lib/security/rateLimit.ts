@@ -90,6 +90,7 @@ export class FixedWindowRateLimiter {
 const globalForSecurity = globalThis as unknown as {
   tokenTrimIntakeLimiter?: FixedWindowRateLimiter;
   tokenTrimReportsLimiter?: FixedWindowRateLimiter;
+  tokenTrimLeadsLimiter?: FixedWindowRateLimiter;
 };
 
 /** Intake endpoint: 10 requests per 10 minutes per IP. */
@@ -108,5 +109,14 @@ export const reportsRateLimiter =
     windowMs: 10 * 60 * 1000,
   });
 
+/** Lead capture endpoint: 5 submissions per 10 minutes per IP. */
+export const leadsRateLimiter =
+  globalForSecurity.tokenTrimLeadsLimiter ??
+  new FixedWindowRateLimiter({
+    limit: 5,
+    windowMs: 10 * 60 * 1000,
+  });
+
 globalForSecurity.tokenTrimIntakeLimiter = intakeRateLimiter;
 globalForSecurity.tokenTrimReportsLimiter = reportsRateLimiter;
+globalForSecurity.tokenTrimLeadsLimiter = leadsRateLimiter;
