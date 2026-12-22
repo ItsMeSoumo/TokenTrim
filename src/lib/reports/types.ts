@@ -6,6 +6,7 @@ export interface LeadMetadata {
   companyName?: string;
   role?: string;
   monthlySpendBand?: string;
+  alertOptIn?: boolean;
 }
 
 /**
