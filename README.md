@@ -2,12 +2,15 @@
 
 TokenTrim is a free, no-login LLM API cost optimizer built as a product-led lead-generation tool for Meterline. Developers and founders describe their workload in plain English (or enter lines manually) and get an instant, source-backed cost breakdown across seven providers showing downgrade, routing, prompt-caching, batch, and committed-capacity savings without double-counting.
 
-**Live URL:** `[TODO: paste live Vercel / deployment URL before submission]`  
+**Live URL:** https://token-trim-sage.vercel.app  
+**Sample shareable report:** https://token-trim-sage.vercel.app/r/sample-support-bot  
 **Demo video:** `[TODO: paste demo video URL before submission]`
 
 ## Screenshots
 
-> `[TODO: Add 3+ screenshots from the live deployed URL — e.g., /screenshots/intake.png, /screenshots/results.png, /screenshots/share-og.png]`
+![Plain-English workload intake and editable workflow form](./public/screenshots/intake.png)
+![Deterministic cost breakdown, Meterline CTA, and lever waterfall chart](./public/screenshots/results.png)
+![Dynamic 1200x630 Open Graph share preview card](./public/screenshots/share-og.png)
 
 ## Quick Start
 

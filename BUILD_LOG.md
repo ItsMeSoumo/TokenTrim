@@ -91,10 +91,11 @@
 **Shipped today:**
 - Conducted three real asynchronous LinkedIn DM interviews with LLM API spenders and documented quotes, surprises, and product takeaways honestly in `CUSTOMER_CONVERSATIONS.md`.
 - Drafted and cleaned `RETRO.md` (all five questions verified within 150–400 words) and drafted `README.md` with setup, environment variables, and 5 architectural trade-offs.
-- Ran final local lint, type-check, test suite (33/33), and Next.js production build verification ahead of Vercel deployment and form submission.
+- Deployed live to Vercel (`https://token-trim-sage.vercel.app`) with Gemini, Postgres, and Resend configured; verified live `POST /api/intake` (`gemini-3.5-flash-lite`), Postgres-persisted `/r/yL0olxkLVzk`, dynamic `next/og` PNG cards, and mobile Lighthouse **100 / 100 / 100 / 100** (`LCP 0.9s`, `TBT 0 ms`, `CLS 0`).
+- Captured and embedded 3 live production screenshots (`public/screenshots/intake.png`, `results.png`, `share-og.png`) into `README.md`.
 **Learned:**
 - Users consistently avoid switching to cheaper models because of **prompt re-testing friction** and lack of input/output token visibility—validating plain-English intake (`Inferred` badges), shareable manager-proof `/r/[id]` links, and honest `<$50/mo` messaging.
 **Stuck on:**
-- Waiting on final live Vercel deployment, screenshots, and demo video link to replace the `[TODO]` entries in `README.md`.
+- Only pasting the public `TokenTrim_Demo.mp4` Drive URL into `README.md` and submitting the Credex Google Form remain.
 **Tomorrow:**
-- Submission complete after deploying live URL, checking mobile Lighthouse, and submitting the Google Form before 11:59 PM IST.
+- Final submission before 11:59 PM IST.
