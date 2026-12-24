@@ -4,7 +4,7 @@ TokenTrim is a free, no-login LLM API cost optimizer built as a product-led lead
 
 **Live URL:** https://token-trim-sage.vercel.app  
 **Sample shareable report:** https://token-trim-sage.vercel.app/r/sample-support-bot  
-**Demo video:** `[TODO: paste demo video URL before submission]`
+**Demo video:** https://drive.google.com/file/d/1S0Sv5_loHtdBTJQFZjysMbDhgDnGhOdR/view?usp=sharing
 
 ## Screenshots
 
