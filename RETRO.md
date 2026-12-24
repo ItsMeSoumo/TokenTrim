@@ -1,0 +1,33 @@
+# Retrospective — TokenTrim (by Meterline)
+
+## 1. The hardest bug you hit, and how you found it
+
+The trickiest runtime failure hit on Day 4 while building dynamic Open Graph PNG cards (`src/app/r/[id]/opengraph-image.tsx`) on Next.js 16 with `cacheComponents: true`. During initial static build verification, dynamic route handlers and `generateMetadata()` failed prerendering before the image renderer even ran. At first I suspected missing route parameters or a bad `ReportStore` lookup, so I traced the build output and Next.js 16 App Router docs. Fixing prerendering required explicitly opting into request-time rendering (`await connection()` and a `<Suspense>` boundary).
+
+Right after the build turned green, a live runtime smoke test exposed a second crash inside Satori (`next/og`): `Expected <div> to have explicit "display: flex"`. My JSX mixed plain text and dynamic expressions directly inside nested card containers, which worked in browser React DOM but violated Satori's strict Flexbox-only layout engine. I reproduced the failure by requesting the live `/r/sample-support-bot/opengraph-image` endpoint directly, added explicit `display: 'flex'` rules across container nodes, and collapsed mixed JSX children into single template-string expressions. Re-running the endpoint returned a valid `1200x630` PNG, confirming the shareable card pipeline worked end to end.
+
+## 2. A decision you reversed during the week, and what changed your mind
+
+Early on I leaned toward keeping `localStorage` form persistence inside a standard React `useEffect` hook—the familiar pattern across most Next.js demos—and initially kept `MemoryReportStore` directly coupled inside the report route handlers while deferring database choices. Two things forced a reversal. First, React 19's ESLint plugin flagged `react-hooks/set-state-in-effect` inside the persistence hook, exposing the real SSR hydration mismatch and stale-tab sync risk. Refactoring to `useSyncExternalStore` removed the lint violation, eliminated hydration flicker, and added cross-tab sync plus stale model-ID sanitization on read.
+
+Second, on Day 4–6 I reversed the tight coupling between report routes and in-memory storage by introducing the async `ReportStore` interface (`src/lib/reports/store.ts`). That let Day 6 drop in `PostgresReportStore` (`pg` + `schema.sql`) automatically whenever `DATABASE_URL` is configured, while keeping zero-config memory fallback for local development and GitHub Actions CI. While wiring that swap I also extracted `sample.ts` out of `store.ts` to break a circular import between `store.ts` and `postgresStore.ts`, which kept both implementations simple and independently testable without pulling in a heavy ORM or vendor SDK.
+
+## 3. How your intake prompt evolved
+
+The plain-English extractor (`src/lib/intake/prompt.ts`) evolved through three concrete constraints documented in `PROMPTS.md`. Early drafts embedded a static list of model names and let the model return raw numeric defaults silently. That caused two failures: catalog drift whenever pricing entries changed (for example, DeepSeek retiring legacy aliases into `deepseek-flash`), and opaque outputs where visitors could not tell whether `3,500` input tokens came from their prompt or an AI guess.
+
+A representative brittle input was the example workload itself: *"We run a support bot on GPT-4-class models, about 40k chats a month, long system prompt, and a nightly job that tags 200k tickets."* Notice that the second workflow omits both provider/model and token counts, uses informal naming (`"GPT-4-class"`), and implies async batch eligibility (`"nightly"`) without stating a percentage. To handle this safely, I replaced static names with dynamic `MODEL_CATALOG` injection, explicitly forbade price math in the system prompt, enforced OpenAPI `response_schema` plus Zod `.superRefine()` cross-field validation (`provider` must own `modelId`), and required `inferredFields` + `inferenceNotes` so the UI highlights every assumption with an amber badge for user review before calculating savings.
+
+## 4. How you used AI coding tools
+
+I used **Antigravity** as an interactive AI pair-programmer while keeping architecture boundaries, pricing verification, and cost math strictly under my review. It helped most with scaffolding Next.js 16 App Router routes, Tailwind UI components, Zod schema boilerplate, and Vitest test suites, while explaining trade-offs along the way so I understood every layer. I explicitly did **not** trust AI outputs blindly in two areas: official per-token pricing/caching rules (every rate in `PRICING_SOURCES.md` was checked against live provider pricing pages) and deterministic savings arithmetic (all math lives in pure TypeScript tests inside `src/lib/engine/optimizer.test.ts`, never inside an LLM prompt).
+
+One concrete mistake I had to catch and guard against in code was naive lever stacking: blindly multiplying prompt-caching discounts by the 50% Batch API discount overstates savings on providers like Groq where Batch API does not stack with prompt caching, and applying caching math to the original expensive model double-counts savings after a model downgrade. Writing explicit invariant tests (`current - sum(levers) === optimised`) and checking provider rules forced separate handling (`max(batch, cache)` for Groq vs. stacked math on Anthropic).
+
+## 5. Self-rating (1–10)
+
+- **Discipline (7/10):** Commits span 5+ distinct calendar days (`2026-12-18` through `2026-12-23`, with final submission polish on `2026-12-24`) plus an honest Day 5 rest entry, though deployment and screenshots waited until submission day.
+- **Code quality (8/10):** Strict TypeScript, clean separation between untrusted AI intake and pure deterministic cost math, 33 Vitest tests, and automated CI checks on `main` keep the main path dependable.
+- **Design sense (7/10):** Custom SVG/CSS lever charts, honest `<$50/mo` vs. `>$1,000/mo` states, and a dynamic `1200x630` OG card fit the growth loop cleanly, though mobile Lighthouse verification on a live URL is still pending.
+- **Problem-solving (8/10):** Modeling real provider quirks (1.25x Anthropic cache writes, DeepSeek peak/off-peak windows, non-stackable Groq batching, and pre-request `$5/day` spend reservation) solved edge cases most quick calculators gloss over.
+- **Product thinking (7/10):** Separating email capture behind instant results, stripping PII via allow-list projection, and shipping clear `Inferred` review badges align directly with cold-visitor trust, even though customer interviews happened late via async DMs instead of early live calls.

@@ -85,3 +85,16 @@
 - Need live Neon/Supabase `DATABASE_URL`, `RESEND_API_KEY`, `GEMINI_API_KEY`, Vercel deployment URL, mobile Lighthouse screenshots, and the 3 real customer interviews before final submission tomorrow (`2026-12-24`).
 **Tomorrow:**
 - Deploy to Vercel with env vars, run mobile Lighthouse audit (Perf >= 85, A11y >= 90, Best Practices >= 90), capture 3+ screenshots + demo video, fill in real `CUSTOMER_CONVERSATIONS.md`, and write final `README.md` + `RETRO.md`.
+
+## Day 7 (Submission Day) — 2026-12-24
+**Hours worked:** 2.5
+**Shipped today:**
+- Conducted three real asynchronous LinkedIn DM interviews with LLM API spenders and documented quotes, surprises, and product takeaways honestly in `CUSTOMER_CONVERSATIONS.md`.
+- Drafted and cleaned `RETRO.md` (all five questions verified within 150–400 words) and drafted `README.md` with setup, environment variables, and 5 architectural trade-offs.
+- Ran final local lint, type-check, test suite (33/33), and Next.js production build verification ahead of Vercel deployment and form submission.
+**Learned:**
+- Users consistently avoid switching to cheaper models because of **prompt re-testing friction** and lack of input/output token visibility—validating plain-English intake (`Inferred` badges), shareable manager-proof `/r/[id]` links, and honest `<$50/mo` messaging.
+**Stuck on:**
+- Waiting on final live Vercel deployment, screenshots, and demo video link to replace the `[TODO]` entries in `README.md`.
+**Tomorrow:**
+- Submission complete after deploying live URL, checking mobile Lighthouse, and submitting the Google Form before 11:59 PM IST.
